@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hinglishcap"
+version = "0.1.0"
+description = "Hindi/Hinglish captions: Devanagari or natural Roman Hinglish, word-level karaoke ASS + SRT + VTT, CPU-friendly, free and offline"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["hindi", "hinglish", "captions", "subtitles", "whisper",
+            "karaoke", "shorts", "reels", "devanagari", "roman-hindi"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video",
+    "Natural Language :: Hindi",
+]
+
+[project.optional-dependencies]
+transcribe = ["faster-whisper>=1.0"]
+
+[project.scripts]
+hinglishcap = "hinglishcap.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/suraj2kumar22020-png/hinglishcap"
+
+[tool.setuptools.packages.find]
+where = ["src"]
