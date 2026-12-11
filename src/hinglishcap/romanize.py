@@ -40,6 +40,22 @@ OVERRIDES = {
     "दिया": "diya", "लिया": "liya", "किया": "kiya",
     "हुआ": "hua", "बनाएंगे": "banayenge", "कैसा": "kaisa",
     "लगा": "laga", "बनाना": "banana", "देखना": "dekhna", "हुई": "hui", "हुए": "hue",
+    "प्यार": "pyar", "दिल": "dil", "ज़िंदगी": "zindagi", "दुनिया": "duniya",
+    "पानी": "paani", "खाना": "khaana", "जाना": "jaana", "आना": "aana",
+    "करता": "karta", "करती": "karti", "समझ": "samajh", "समझना": "samajhna",
+    "सोच": "soch", "सोचना": "sochna", "जानता": "jaanta", "बोलो": "bolo",
+    "बोलना": "bolna", "कहो": "kaho", "कहना": "kehna", "लेकिन": "lekin",
+    "क्योंकि": "kyunki", "मगर": "magar", "वाला": "waala", "वाली": "waali",
+    "अंदर": "andar", "बाहर": "baahar", "ऊपर": "upar", "नीचे": "neeche",
+    "आगे": "aage", "पीछे": "peeche", "साथ": "saath", "बिना": "bina",
+    "पता": "pata", "जल्दी": "jaldi", "धीरे": "dheere", "अब": "ab",
+    "यहाँ": "yahan", "वहाँ": "wahan", "कौन": "kaun", "चीज़": "cheez",
+    "बंद": "band", "अच्छे": "achhe", "बुरा": "bura", "मुश्किल": "mushkil",
+    "आसान": "aasaan", "सच": "sach", "झूठ": "jhooth", "सपना": "sapna",
+    "रात": "raat", "सुबह": "subah", "शाम": "shaam", "घर": "ghar",
+    "शहर": "shehar", "रास्ता": "raasta", "गाड़ी": "gaadi", "मतलब": "matlab",
+    "बिल्कुल": "bilkul", "शायद": "shayad", "खुश": "khush",
+    "क्षत्रिय": "kshatriya", "क्षमा": "kshama", "अक्षर": "akshar",
 }
 
 _VOWELS = {
@@ -66,6 +82,34 @@ _CONSONANTS = {
 }
 _HALANT = "्"
 _NUKTA = "़"
+# Common consonant clusters romanized the way creators write them. Keys are the
+# Devanagari sequence consonant + halant + consonant, so a lookup happens only on
+# an explicit virama, never inside a normal CV sequence.
+_CONJUNCTS = {
+    "ज" + _HALANT + "ञ": "gy", "क" + _HALANT + "ष": "ksh",
+    "त" + _HALANT + "र": "tr", "श" + _HALANT + "र": "shr",
+    "द" + _HALANT + "य": "dy", "द" + _HALANT + "व": "dv",
+    "द" + _HALANT + "ध": "ddh", "द" + _HALANT + "म": "dm",
+    "ह" + _HALANT + "म": "hm", "ह" + _HALANT + "न": "hn",
+    "ट" + _HALANT + "ट": "tt", "ड" + _HALANT + "ड": "dd",
+    "क" + _HALANT + "क": "kk", "च" + _HALANT + "च": "chch",
+    "त" + _HALANT + "त": "tt", "प" + _HALANT + "त": "pt",
+    "स" + _HALANT + "त": "st", "स" + _HALANT + "प": "sp",
+    "स" + _HALANT + "क": "sk", "ष" + _HALANT + "ट": "sht",
+    "ष" + _HALANT + "ठ": "shth", "न" + _HALANT + "य": "ny",
+    "न" + _HALANT + "द": "nd", "म" + _HALANT + "ब": "mb",
+    "म" + _HALANT + "प": "mp", "न" + _HALANT + "त": "nt",
+    "र" + _HALANT + "म": "rm", "र" + _HALANT + "ग": "rg",
+    "र" + _HALANT + "च": "rch", "र" + _HALANT + "ट": "rt",
+    "र" + _HALANT + "ड": "rd", "र" + _HALANT + "त": "rt",
+    "र" + _HALANT + "द": "rd", "र" + _HALANT + "ध": "rdh",
+    "र" + _HALANT + "न": "rn", "र" + _HALANT + "प": "rp",
+    "र" + _HALANT + "ब": "rb", "र" + _HALANT + "य": "ry",
+    "र" + _HALANT + "व": "rv", "र" + _HALANT + "ष": "rsh",
+    "र" + _HALANT + "ह": "rh", "ल" + _HALANT + "क": "lk",
+    "ल" + _HALANT + "प": "lp", "ल" + _HALANT + "ल": "ll",
+    "ल" + _HALANT + "म": "lm",
+}
 _ANUSVARA = "ं"
 _CHANDRABINDU = "ँ"
 _VISARGA = "ः"
@@ -103,6 +147,15 @@ def _romanize_word(word: str) -> str:
         if base is not None:
             i += step
             if i < n and word[i] == _HALANT:
+                conj_key = ch + _HALANT + (word[i + 1] if i + 1 < n else "")
+                if conj_key in _CONJUNCTS:
+                    out.append(_CONJUNCTS[conj_key])
+                    last_inherent = False
+                    i += 2
+                    if i < n and word[i] in _MATRAS:
+                        out.append(_MATRAS[word[i]])
+                        i += 1
+                    continue
                 out.append(base)
                 last_inherent = False
                 i += 1
@@ -155,6 +208,8 @@ _TOKEN_RE = re.compile(r"([\s,;:!?।\"'()\[\]{}—–\-/]+)")
 def devanagari_to_roman(text: str) -> str:
     """Convert Devanagari text to Roman Hinglish, preserving English."""
     text = unicodedata.normalize("NFC", text).translate(_DIGITS)
+    # ZWJ / ZWNJ shape conjuncts visually; they carry no sound of their own.
+    text = text.replace("\u200d", "").replace("\u200c", "")
     parts = _TOKEN_RE.split(text)
     return "".join(
         part if _TOKEN_RE.fullmatch(part or " ") else _romanize_word(part)

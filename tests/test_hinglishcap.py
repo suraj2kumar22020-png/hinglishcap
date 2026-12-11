@@ -16,6 +16,32 @@ def test_common_words():
     assert devanagari_to_roman("है") == "hai"
 
 
+def test_override_dictionary_expanded():
+    for dev, rom in [
+        ("प्यार", "pyar"), ("दुनिया", "duniya"), ("समझना", "samajhna"),
+        ("मुश्किल", "mushkil"), ("गाड़ी", "gaadi"), ("लेकिन", "lekin"),
+        ("क्योंकि", "kyunki"), ("ज़िंदगी", "zindagi"),
+    ]:
+        assert devanagari_to_roman(dev) == rom
+
+
+def test_conjuncts():
+    assert devanagari_to_roman("ज्ञान") == "gyaan"
+    assert devanagari_to_roman("क्षत्रिय") == "kshatriya"
+    assert devanagari_to_roman("प्रज्ञा") == "pragyaa"
+    assert devanagari_to_roman("आज्ञा") == "aagyaa"
+    assert devanagari_to_roman("क्षमा") == "kshama"
+    assert devanagari_to_roman("नमस्ते") == "namaste"
+    assert devanagari_to_roman("अक्षर") == "akshar"
+    assert devanagari_to_roman("दृष्टि") == "drishti"
+
+
+def test_zwj_zwnj_ignored():
+    assert devanagari_to_roman("ज्\u200dञान") == "gyaan"
+    assert devanagari_to_roman("क्\u200cषत्रिय") == "kshatriya"
+    assert devanagari_to_roman("क्\u200cषमा") == "kshama"
+
+
 def test_english_preserved():
     out = devanagari_to_roman("दोस्तों आज हम video बनाएंगे, subscribe करो")
     assert "video" in out and "subscribe" in out
